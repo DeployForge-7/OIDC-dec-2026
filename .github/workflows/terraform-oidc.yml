@@ -1,98 +1,24 @@
-# name: Terraform AWS OIDC Pipeline
-
-# on:
-#   push:
-#     branches:
-#       - main
-#     paths:
-#       - 'environments/**'
-#       - '.github/workflows/terraform-oidc.yml'
-
-#   pull_request:
-#     branches:
-#       - main
-#     paths:
-#       - 'environments/**'
-
-#   workflow_dispatch:
-
-# permissions:
-#   id-token: write
-#   contents: read
-
-# jobs:
-#   terraform:
-
-#     name: Terraform Plan
-#     runs-on: ubuntu-latest
-
-#     defaults:
-#       run:
-#         working-directory: environments/dev
-
-#     steps:
-
-#       # 1. Checkout source code
-#       - name: Checkout Repository
-#         uses: actions/checkout@v4
-
-#       # 2. Install Terraform
-#       - name: Setup Terraform
-#         uses: hashicorp/setup-terraform@v3
-#         with:
-#           terraform_version: 1.10.5
-
-#       # 3. Configure AWS authentication using OIDC
-#       - name: Configure AWS Credentials
-#         uses: aws-actions/configure-aws-credentials@v6
-#         with:
-#           role-to-assume: arn:aws:iam::736954621241:role/GitHubActions-Terraform-Role
-#           aws-region: ap-south-1
-
-#       # 4. Verify AWS authentication
-#       - name: Verify AWS Identity
-#         run: aws sts get-caller-identity
-
-#       # 5. Terraform formatting
-#       - name: Terraform Format
-#         run: terraform fmt -check -recursive
-
-#       # # 6. Terraform initialization
-#       # - name: Terraform Init
-#       #   run: terraform init
-
-#       # # 7. Terraform validation
-#       # - name: Terraform Validate
-#       #   run: terraform validate
-
-#       # # 8. Terraform Plan
-#       # - name: Terraform Plan
-#       #   run: terraform plan -input=false -no-color
-
-
-
-name: AWS OIDC Authentication Test
+name: Deploy to AWS
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
-  aws-authentication:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
+      - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::736954621241:role/GitHubActions-Terraform-Role
           aws-region: ap-south-1
-
-      - name: Verify AWS identity
-        run: aws sts get-caller-identity
